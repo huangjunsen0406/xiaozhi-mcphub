@@ -942,6 +942,7 @@
     "modelscopeApiKey": "ModelScope API Anahtarı",
     "modelscopeApiKeyDescription": "mcp.api-inference.modelscope.net üzerindeki MCP sunucularına Bearer token olarak otomatik eklenir. Elle yapılandırılmış Authorization başlığı önceliklidir.",
     "modelscopeApiKeyPlaceholder": "API anahtarınızı modelscope.cn adresinden alın",
+    "usingSystemApiKeyPlaceholder": "Sistem varsayılan anahtarı kullanılıyor (korumak için boş bırakın veya kendinizinkini girin)",
     "modelscopeConfig": "ModelScope Yapılandırması",
     "sendTestEmail": "Test gönder",
     "testEmailFailed": "Test e-postası gönderilemedi",

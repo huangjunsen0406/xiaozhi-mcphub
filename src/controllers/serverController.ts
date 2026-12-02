@@ -55,12 +55,9 @@ import { setCachedSystemConfig } from '../utils/systemConfigCache.js';
 import { DEFAULT_INSTALL_BASE_URL, withResolvedInstallBaseUrl } from '../utils/installBaseUrl.js';
 import {
   bodyHasGlobalOnlySystemFields,
+  buildNonAdminEffectiveConfig,
   extractUserConfigPatch,
   getUserConfigOrEmpty,
-  mergeMcpRouter,
-  mergeModelscope,
-  mergeSmartRoutingSettings,
-  mergeToolResultCompression,
   sanitizeUserSmartRouting,
 } from '../utils/effectiveConfig.js';
 import { getNameSeparator } from '../config/index.js';
@@ -433,29 +430,12 @@ export const getAllSettings = async (req: Request, res: Response): Promise<void>
     const requestUser = getRequestUser(req);
     const isAdmin = Boolean(requestUser?.isAdmin);
 
-    // Non-admin: return effective (system defaults + own overrides) for allowlisted
-    // sections, own bearer keys only, and no other users' data.
+    // Non-admin: return effective non-sensitive settings + own personal overrides only.
+    // Never expose admin/system API keys or vector DB URL (#49).
     if (!isAdmin) {
       const username = requestUser?.username || '';
       const ownUserConfig = await getUserConfigOrEmpty(username);
-      const effectiveSmartRouting = mergeSmartRoutingSettings(
-        systemConfigForResponse.smartRouting,
-        ownUserConfig.smartRouting,
-      );
-      // Never expose system vector-db URL / secrets the user cannot change meaningfully
-      // beyond their own overrides — keep dbUrl from system so UI can show read-only state.
-      const effectiveToolResultCompression = mergeToolResultCompression(
-        systemConfigForResponse.toolResultCompression,
-        ownUserConfig.toolResultCompression,
-      );
-      const effectiveMcpRouter = mergeMcpRouter(
-        systemConfigForResponse.mcpRouter,
-        ownUserConfig.mcpRouter,
-      );
-      const effectiveModelscope = mergeModelscope(
-        systemConfigForResponse.modelscope,
-        ownUserConfig.modelscope,
-      );
+      const safeEffective = buildNonAdminEffectiveConfig(systemConfigForResponse, ownUserConfig);
 
       const response: ApiResponse = {
         success: true,
@@ -465,10 +445,10 @@ export const getAllSettings = async (req: Request, res: Response): Promise<void>
             install: {
               baseUrl: systemConfigForResponse.install?.baseUrl,
             },
-            smartRouting: effectiveSmartRouting,
-            toolResultCompression: effectiveToolResultCompression,
-            mcpRouter: effectiveMcpRouter,
-            modelscope: effectiveModelscope,
+            smartRouting: safeEffective.smartRouting,
+            toolResultCompression: safeEffective.toolResultCompression,
+            mcpRouter: safeEffective.mcpRouter,
+            modelscope: safeEffective.modelscope,
           },
           // Also surface raw user overrides so clients can distinguish if needed
           userConfig: {
@@ -1777,16 +1757,9 @@ export const updateSystemConfig = async (req: Request, res: Response): Promise<v
 
       const updatedUserConfig = await getUserConfigDao().update(username, patch);
       // Return shape compatible with existing SettingsContext (systemConfig.*)
+      // without exposing admin/system-owned API keys or dbUrl (#49).
       const systemConfig = (await getSystemConfigDao().get()) || {};
-      const effective = {
-        smartRouting: mergeSmartRoutingSettings(systemConfig.smartRouting, updatedUserConfig.smartRouting),
-        toolResultCompression: mergeToolResultCompression(
-          systemConfig.toolResultCompression,
-          updatedUserConfig.toolResultCompression,
-        ),
-        mcpRouter: mergeMcpRouter(systemConfig.mcpRouter, updatedUserConfig.mcpRouter),
-        modelscope: mergeModelscope(systemConfig.modelscope, updatedUserConfig.modelscope),
-      };
+      const effective = buildNonAdminEffectiveConfig(systemConfig, updatedUserConfig);
 
       res.json({
         success: true,

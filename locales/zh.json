@@ -926,6 +926,7 @@
     "modelscopeApiKey": "ModelScope API Key",
     "modelscopeApiKeyDescription": "将作为 Bearer token 自动附加到 mcp.api-inference.modelscope.net 的 MCP 服务请求中；若已手动配置 Authorization 请求头，则以手动配置为准。",
     "modelscopeApiKeyPlaceholder": "在 modelscope.cn 获取并填写",
+    "usingSystemApiKeyPlaceholder": "当前使用管理员默认密钥（留空沿用，或填写个人密钥覆盖）",
     "emailConfig": "邮件（SMTP）配置",
     "emailConfigDescription": "用于注册验证邮件与找回密码邮件的 SMTP 设置。启用后，新用户注册需要完成邮箱验证。",
     "emailEnabled": "启用邮件服务",

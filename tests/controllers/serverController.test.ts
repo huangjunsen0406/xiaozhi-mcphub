@@ -27,7 +27,9 @@ const mockGroupDao = {
 };
 
 const mockUserConfigDao = {
+  get: jest.fn(),
   getAll: jest.fn(),
+  update: jest.fn(),
 };
 
 const mockOAuthClientDao = {
@@ -194,6 +196,63 @@ describe('serverController - getAllSettings', () => {
       },
     });
   });
+
+  it('never leaks admin API keys or dbUrl to non-admin users (#49)', async () => {
+    mockSystemConfigDao.get.mockResolvedValue({
+      install: { baseUrl: 'https://hub.example.com' },
+      smartRouting: {
+        enabled: true,
+        dbUrl: 'postgres://admin:supersecret@db:5432/mcphub',
+        openaiApiBaseUrl: 'https://api.openai.com/v1',
+        openaiApiKey: 'sk-admin-openai-secret',
+        openaiApiEmbeddingModel: 'text-embedding-3-small',
+        azureOpenaiApiKey: 'az-admin-secret',
+      },
+      mcpRouter: {
+        apiKey: 'mcprouter-admin-secret',
+        baseUrl: 'https://api.mcprouter.to/v1',
+      },
+      modelscope: {
+        apiKey: 'ms-admin-secret',
+      },
+    });
+    mockUserConfigDao.get.mockResolvedValue({});
+
+    const req = {
+      user: { username: 'alice', isAdmin: false },
+    } as unknown as Request;
+    const res = {
+      json: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+    } as unknown as Response;
+
+    await getAllSettings(req, res);
+
+    const payload = (res.json as jest.Mock).mock.calls[0][0];
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain('postgres://admin:supersecret');
+    expect(serialized).not.toContain('sk-admin-openai-secret');
+    expect(serialized).not.toContain('az-admin-secret');
+    expect(serialized).not.toContain('mcprouter-admin-secret');
+    expect(serialized).not.toContain('ms-admin-secret');
+
+    expect(payload.data.systemConfig.smartRouting).toMatchObject({
+      enabled: true,
+      openaiApiKey: '',
+      azureOpenaiApiKey: '',
+      hasSystemOpenaiApiKey: true,
+      hasSystemAzureOpenaiApiKey: true,
+    });
+    expect(payload.data.systemConfig.smartRouting.dbUrl).toBeUndefined();
+    expect(payload.data.systemConfig.mcpRouter).toMatchObject({
+      apiKey: '',
+      hasSystemApiKey: true,
+    });
+    expect(payload.data.systemConfig.modelscope).toMatchObject({
+      apiKey: '',
+      hasSystemApiKey: true,
+    });
+  });
 });
 
 describe('serverController - updateSystemConfig', () => {
@@ -264,6 +323,53 @@ describe('serverController - updateSystemConfig', () => {
         }),
       }),
     );
+  });
+
+  it('does not leak admin API keys or dbUrl when a non-admin updates user-scoped settings (#49)', async () => {
+    mockSystemConfigDao.get.mockResolvedValue({
+      smartRouting: {
+        enabled: true,
+        dbUrl: 'postgres://admin:supersecret@db:5432/mcphub',
+        openaiApiBaseUrl: 'https://api.openai.com/v1',
+        openaiApiKey: 'sk-admin-openai-secret',
+        openaiApiEmbeddingModel: 'text-embedding-3-small',
+        azureOpenaiApiKey: 'az-admin-secret',
+      },
+      mcpRouter: {
+        apiKey: 'mcprouter-admin-secret',
+        baseUrl: 'https://api.mcprouter.to/v1',
+      },
+      modelscope: {
+        apiKey: 'ms-admin-secret',
+      },
+    });
+    mockUserConfigDao.update.mockResolvedValue({
+      smartRouting: { enabled: false },
+    });
+
+    const req = {
+      user: { username: 'alice', isAdmin: false },
+      body: { smartRouting: { enabled: false } },
+    } as unknown as Request;
+
+    await updateSystemConfig(req, mockResponse as Response);
+
+    const payload = mockJson.mock.calls[0][0];
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain('postgres://admin:supersecret');
+    expect(serialized).not.toContain('sk-admin-openai-secret');
+    expect(serialized).not.toContain('az-admin-secret');
+    expect(serialized).not.toContain('mcprouter-admin-secret');
+    expect(serialized).not.toContain('ms-admin-secret');
+
+    expect(payload.success).toBe(true);
+    expect(payload.data.smartRouting.dbUrl).toBeUndefined();
+    expect(payload.data.smartRouting.openaiApiKey).toBe('');
+    expect(payload.data.smartRouting.hasSystemOpenaiApiKey).toBe(true);
+    expect(payload.data.mcpRouter.apiKey).toBe('');
+    expect(payload.data.mcpRouter.hasSystemApiKey).toBe(true);
+    expect(payload.data.modelscope.apiKey).toBe('');
+    expect(payload.data.modelscope.hasSystemApiKey).toBe(true);
   });
 
   it('persists Better Auth settings via auth.betterAuth', async () => {

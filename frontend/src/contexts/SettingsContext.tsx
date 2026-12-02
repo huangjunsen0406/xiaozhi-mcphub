@@ -43,6 +43,8 @@ interface SmartRoutingConfig {
   azureOpenaiApiVersion?: string;
   azureOpenaiEmbeddingDeployment?: string;
   azureOpenaiEmbeddingModel?: string;
+  hasSystemOpenaiApiKey?: boolean;
+  hasSystemAzureOpenaiApiKey?: boolean;
   progressiveDisclosure: boolean;
   embeddingMaxTokens?: number;
 }
@@ -58,6 +60,7 @@ interface ToolResultCompressionConfig {
 
 interface MCPRouterConfig {
   apiKey: string;
+  hasSystemApiKey?: boolean;
   referer: string;
   title: string;
   baseUrl: string;
@@ -104,6 +107,7 @@ interface BetterAuthConfig {
 
 interface ModelscopeConfig {
   apiKey: string;
+  hasSystemApiKey?: boolean;
 }
 
 interface EmailConfig {
@@ -486,6 +490,10 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
             data.data.systemConfig.smartRouting.azureOpenaiEmbeddingDeployment || '',
           azureOpenaiEmbeddingModel:
             data.data.systemConfig.smartRouting.azureOpenaiEmbeddingModel || '',
+          hasSystemOpenaiApiKey:
+            data.data.systemConfig.smartRouting.hasSystemOpenaiApiKey === true,
+          hasSystemAzureOpenaiApiKey:
+            data.data.systemConfig.smartRouting.hasSystemAzureOpenaiApiKey === true,
           progressiveDisclosure: data.data.systemConfig.smartRouting.progressiveDisclosure ?? false,
           embeddingMaxTokens: data.data.systemConfig.smartRouting.embeddingMaxTokens,
         });
@@ -505,13 +513,17 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
       if (data.success && data.data?.systemConfig?.mcpRouter) {
         setMCPRouterConfig({
           apiKey: data.data.systemConfig.mcpRouter.apiKey || '',
+          hasSystemApiKey: data.data.systemConfig.mcpRouter.hasSystemApiKey === true,
           referer: data.data.systemConfig.mcpRouter.referer || 'https://github.com/huangjunsen0406/xiaozhi-mcphub',
           title: data.data.systemConfig.mcpRouter.title || 'MCPHub',
           baseUrl: data.data.systemConfig.mcpRouter.baseUrl || 'https://api.mcprouter.to/v1',
         });
       }
       if (data.success && data.data?.systemConfig?.modelscope) {
-        setModelscopeConfig({ apiKey: data.data.systemConfig.modelscope.apiKey || '' });
+        setModelscopeConfig({
+          apiKey: data.data.systemConfig.modelscope.apiKey || '',
+          hasSystemApiKey: data.data.systemConfig.modelscope.hasSystemApiKey === true,
+        });
       }
       if (data.success && data.data?.systemConfig?.email) {
         const emailCfg = data.data.systemConfig.email;

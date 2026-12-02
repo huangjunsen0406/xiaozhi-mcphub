@@ -942,6 +942,7 @@
     "modelscopeApiKey": "Clé API ModelScope",
     "modelscopeApiKeyDescription": "Attachée automatiquement comme jeton Bearer aux serveurs MCP hébergés sur mcp.api-inference.modelscope.net. Un en-tête Authorization configuré manuellement a la priorité.",
     "modelscopeApiKeyPlaceholder": "Obtenez votre clé API sur modelscope.cn",
+    "usingSystemApiKeyPlaceholder": "Clé par défaut du système utilisée (laissez vide pour conserver, ou saisissez la vôtre)",
     "modelscopeConfig": "Configuration ModelScope",
     "sendTestEmail": "Envoyer un test",
     "testEmailFailed": "Échec de l'envoi de l'e-mail de test",

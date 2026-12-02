@@ -1079,7 +1079,11 @@ const SettingsPage: React.FC = () => {
           tempSmartRoutingConfig.azureOpenaiEmbeddingDeployment ||
           smartRoutingConfig.azureOpenaiEmbeddingDeployment;
 
-        if (!currentEndpoint || !currentKey || !currentApiVersion || !currentDeployment) {
+        const hasEffectiveAzureKey =
+          Boolean(currentKey?.trim()) ||
+          (!isAdmin && smartRoutingConfig.hasSystemAzureOpenaiApiKey === true);
+
+        if (!currentEndpoint || !hasEffectiveAzureKey || !currentApiVersion || !currentDeployment) {
           missingFields.push(
             t('settings.azureOpenaiEndpoint') || 'Azure OpenAI Endpoint',
             t('settings.azureOpenaiApiKey') || 'Azure OpenAI API Key',
@@ -1102,7 +1106,10 @@ const SettingsPage: React.FC = () => {
           : smartRoutingConfig.openaiApiEmbeddingModel || ''
         ).trim();
 
-        if (!currentOpenaiApiKey) {
+        const hasEffectiveOpenaiKey =
+          Boolean(currentOpenaiApiKey) ||
+          (!isAdmin && smartRoutingConfig.hasSystemOpenaiApiKey === true);
+        if (!hasEffectiveOpenaiKey) {
           missingFields.push(t('settings.openaiApiKey') || 'OpenAI API Key');
         }
         if (!currentOpenaiApiBaseUrl) {
@@ -2218,7 +2225,11 @@ const SettingsPage: React.FC = () => {
                         onChange={(e) =>
                           handleSmartRoutingConfigChange('openaiApiKey', e.target.value)
                         }
-                        placeholder={t('settings.openaiApiKeyPlaceholder')}
+                        placeholder={
+                          !isAdmin && smartRoutingConfig.hasSystemOpenaiApiKey
+                            ? t('settings.usingSystemApiKeyPlaceholder')
+                            : t('settings.openaiApiKeyPlaceholder')
+                        }
                         className="flex-1 mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300"
                         disabled={loading}
                       />
@@ -2309,7 +2320,11 @@ const SettingsPage: React.FC = () => {
                         onChange={(e) =>
                           handleSmartRoutingConfigChange('azureOpenaiApiKey', e.target.value)
                         }
-                        placeholder={t('settings.azureOpenaiApiKeyPlaceholder') || '***'}
+                        placeholder={
+                          !isAdmin && smartRoutingConfig.hasSystemAzureOpenaiApiKey
+                            ? t('settings.usingSystemApiKeyPlaceholder')
+                            : t('settings.azureOpenaiApiKeyPlaceholder') || '***'
+                        }
                         className="flex-1 mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300"
                         disabled={loading}
                       />
@@ -3013,7 +3028,11 @@ const SettingsPage: React.FC = () => {
                     type="password"
                     value={tempMCPRouterConfig.apiKey}
                     onChange={(e) => handleMCPRouterConfigChange('apiKey', e.target.value)}
-                    placeholder={t('settings.mcpRouterApiKeyPlaceholder')}
+                    placeholder={
+                      !isAdmin && mcpRouterConfig.hasSystemApiKey
+                        ? t('settings.usingSystemApiKeyPlaceholder')
+                        : t('settings.mcpRouterApiKeyPlaceholder')
+                    }
                     className="flex-1 mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 form-input"
                     disabled={loading}
                   />
@@ -3089,7 +3108,11 @@ const SettingsPage: React.FC = () => {
                     type="password"
                     value={tempModelscopeApiKey}
                     onChange={(e) => setTempModelscopeApiKey(e.target.value)}
-                    placeholder={t('settings.modelscopeApiKeyPlaceholder')}
+                    placeholder={
+                      !isAdmin && modelscopeConfig.hasSystemApiKey
+                        ? t('settings.usingSystemApiKeyPlaceholder')
+                        : t('settings.modelscopeApiKeyPlaceholder')
+                    }
                     className="flex-1 mt-1 block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm border-gray-300 form-input"
                     disabled={loading}
                   />

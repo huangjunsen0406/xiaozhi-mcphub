@@ -924,6 +924,7 @@
     "modelscopeApiKey": "ModelScope API Key",
     "modelscopeApiKeyDescription": "Automatically attached as a Bearer token to MCP servers hosted on mcp.api-inference.modelscope.net. A manually configured Authorization header takes precedence.",
     "modelscopeApiKeyPlaceholder": "Get your API key at modelscope.cn",
+    "usingSystemApiKeyPlaceholder": "Using system default key (leave blank to keep, or enter your own)",
     "emailConfig": "Email (SMTP) Configuration",
     "emailConfigDescription": "SMTP settings for registration verification and password-reset emails. Registration requires email verification while this is enabled.",
     "emailEnabled": "Enable email service",

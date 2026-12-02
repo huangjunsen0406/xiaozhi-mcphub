@@ -924,6 +924,7 @@
     "modelscopeApiKey": "Khóa API ModelScope",
     "modelscopeApiKeyDescription": "Tự động đính kèm dưới dạng Bearer token cho các máy chủ MCP lưu trữ tại mcp.api-inference.modelscope.net. Tiêu đề Authorization được cấu hình thủ công sẽ được ưu tiên hơn.",
     "modelscopeApiKeyPlaceholder": "Lấy khóa API của bạn tại modelscope.cn",
+    "usingSystemApiKeyPlaceholder": "Đang dùng khóa mặc định của hệ thống (để trống để giữ nguyên, hoặc nhập khóa riêng)",
     "emailConfig": "Cấu hình Email (SMTP)",
     "emailConfigDescription": "Cài đặt SMTP cho việc gửi email xác minh đăng ký và đặt lại mật khẩu. Cần bật tính năng này thì xác minh email mới hoạt động khi đăng ký.",
     "emailEnabled": "Bật dịch vụ email",
