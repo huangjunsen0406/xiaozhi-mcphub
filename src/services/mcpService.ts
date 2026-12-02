@@ -3362,9 +3362,14 @@ const handleOriginalCallToolRequest = async (request: any, extra: any) => {
   // Fallback to extra for backward compatibility (e.g., direct API calls)
   const group =
     requestContextService.getGroupContext() || extra?.group || getGroup(sessionId) || undefined;
+  const userContextUsername =
+    typeof UserContextService?.getInstance === 'function'
+      ? UserContextService.getInstance()?.getCurrentUser()?.username
+      : undefined;
   const username =
     requestContextService.getUsernameContext() ||
     extra?.username ||
+    userContextUsername ||
     (requestContextService.getKeyKindContext() === 'system' ? 'system' : undefined) ||
     undefined;
   let appsRouteContext: McpAppsRouteContext = { enabled: false };

@@ -277,6 +277,49 @@ describe('xiaozhiEndpointService', () => {
       const badId = await sendRaw({ jsonrpc: '2.0', id: 1.5, method: 'ping' });
       expect(badId[0]).toMatchObject({ id: null, error: { code: -32600 } });
     });
+
+    it('forwards endpoint.owner as username to handleCallToolRequest for activity logging (#48)', async () => {
+      handleCallToolRequest.mockResolvedValueOnce({
+        content: [{ type: 'text', text: 'ok' }],
+      });
+
+      const ownedEndpoint = { ...endpoint, id: 'ep-owned', owner: 'alice' };
+      const sent: any[] = [];
+      (xiaozhiEndpointService as any).connections.set(ownedEndpoint.id, {
+        ws: {
+          readyState: 1,
+          send: (payload: string) => sent.push(JSON.parse(payload)),
+        },
+        endpoint: ownedEndpoint,
+        reconnectAttempts: 0,
+        isInInfiniteReconnectMode: false,
+        infiniteRetryCount: 0,
+        isInSleepMode: false,
+        reconnectPending: false,
+      });
+
+      await (xiaozhiEndpointService as any).handleMessage(
+        ownedEndpoint,
+        Buffer.from(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: 7,
+            method: 'tools/call',
+            params: { name: 'doc-truyen-read', arguments: { id: 1 } },
+          }),
+          'utf8',
+        ),
+      );
+
+      expect(handleCallToolRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ method: 'tools/call', id: 7 }),
+        expect.objectContaining({
+          sessionId: 'xiaozhi-ep-owned',
+          username: 'alice',
+        }),
+      );
+      expect(sent[0]).toMatchObject({ jsonrpc: '2.0', id: 7, result: { content: [{ type: 'text', text: 'ok' }] } });
+    });
   });
 
   describe('WebSocket heartbeat watchdog & zombie reconnect (#43)', () => {

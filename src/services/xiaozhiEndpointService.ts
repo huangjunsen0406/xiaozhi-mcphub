@@ -820,8 +820,10 @@ export class XiaozhiEndpointService {
 
         const smartRoutingConfig = await getSmartRoutingConfig(endpoint.owner);
         const isSmartRoutingTool = toolName === 'search_tools' || toolName === 'call_tool';
-        const extraParams: { sessionId: string; group?: string } = {
+        const endpointOwner = endpoint.owner?.trim();
+        const extraParams: { sessionId: string; group?: string; username?: string } = {
           sessionId: `xiaozhi-${endpoint.id}`,
+          ...(endpointOwner ? { username: endpointOwner } : {}),
         };
 
         if (smartRoutingConfig.enabled && endpoint.useSmartRouting && isSmartRoutingTool) {
