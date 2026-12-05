@@ -1,6 +1,6 @@
 # xiaozhi-mcphub: MCP tool bridge and console optimized for the Xiaozhi AI platform
 
-[中文版](README.zh.md) | English
+[中文版](README.zh.md) | English | [Tiếng Việt](README.vi.md)
 
 **xiaozhi-mcphub** is an MCP (Model Context Protocol) bridge and management console optimized for the Xiaozhi AI platform. It provides multi-endpoint management, automatic reconnection, vector-based smart routing, and OpenAPI-compatible access.
 

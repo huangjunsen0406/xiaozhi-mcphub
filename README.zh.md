@@ -1,6 +1,6 @@
 # xiaozhi-mcphub：为小智AI平台优化的 MCP 工具桥接与控制台
 
-[English Version](README.md) | 中文版
+[English Version](README.md) | 中文版 | [Tiếng Việt](README.vi.md)
 
 **xiaozhi-mcphub** 是面向小智 AI 平台优化的 MCP（Model Context Protocol）桥接与管理平台，提供多端点管理、自动重连、向量智能路由、OpenAPI 兼容访问等特性。
 

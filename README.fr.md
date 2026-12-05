@@ -1,6 +1,6 @@
 # MCPHub : Le Hub Unifié pour les Serveurs MCP
 
-[English](README.md) | Français | [中文版](README.zh.md)
+[English](README.md) | Français | [中文版](README.zh.md) | [Tiếng Việt](README.vi.md)
 
 MCPHub facilite la gestion et la mise à l'échelle de plusieurs serveurs MCP (Model Context Protocol) en les organisant en points de terminaison HTTP streamables (SSE) flexibles, prenant en charge l'accès à tous les serveurs, à des serveurs individuels ou à des groupes de serveurs logiques.
 
