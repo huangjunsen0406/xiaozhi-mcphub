@@ -87,7 +87,7 @@
     "express": "^4.21.2",
     "express-rate-limit": "^8.3.0",
     "express-validator": "^7.3.1",
-    "gpt-tokenizer": "^3.4.0",
+    "gpt-tokenizer": "^4.1.2",
     "hono": "4.12.27",
     "i18next": "^25.5.0",
     "i18next-fs-backend": "^2.6.0",
