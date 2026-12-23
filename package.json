@@ -157,7 +157,7 @@
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "react-i18next": "^16.2.4",
-    "react-router-dom": "^7.15.1",
+    "react-router-dom": "^7.18.7",
     "supertest": "^7.2.2",
     "tailwind-merge": "^3.3.1",
     "tailwind-scrollbar-hide": "^4.0.0",
