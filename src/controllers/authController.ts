@@ -107,6 +107,24 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     const isUsingDefaultPassword =
       user.username === 'admin' && user.isAdmin && isDefaultPassword(password) && version !== 'dev';
 
+    // Once an admin has signed in, hide the first-run admin setup hint on the login page (#51).
+    if (user.isAdmin) {
+      try {
+        const systemConfigDao = getSystemConfigDao();
+        const currentConfig = await systemConfigDao.get();
+        if (!currentConfig?.auth?.initialAdminSetupCompleted) {
+          await systemConfigDao.update({
+            auth: {
+              ...(currentConfig?.auth || {}),
+              initialAdminSetupCompleted: true,
+            },
+          });
+        }
+      } catch (markError) {
+        console.warn('Failed to persist initialAdminSetupCompleted flag:', markError);
+      }
+    }
+
     jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRY }, (err, token) => {
       if (err) throw err;
       res.json({

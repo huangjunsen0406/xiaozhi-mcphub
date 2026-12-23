@@ -86,6 +86,19 @@ export const getPublicConfig = async (req: Request, res: Response): Promise<void
       emailCfg?.enabled && emailCfg.host && emailCfg.port && emailCfg.user && emailCfg.password,
     );
 
+    // Show the first-run admin password hint on the login page only on a brand-new
+    // installation where no admin has completed login yet and no extra users exist (#51).
+    let showFirstRunAdminHint = false;
+    if (!skipAuth && systemConfig?.auth?.initialAdminSetupCompleted !== true) {
+      try {
+        const users = await getUserDao().findAll();
+        showFirstRunAdminHint =
+          users.length === 0 || (users.length === 1 && users[0]?.username === 'admin');
+      } catch {
+        showFirstRunAdminHint = false;
+      }
+    }
+
     res.json({
       success: true,
       data: {
@@ -93,6 +106,7 @@ export const getPublicConfig = async (req: Request, res: Response): Promise<void
         permissions,
         betterAuth: await getBetterAuthRuntimeConfig(systemConfig),
         emailEnabled,
+        showFirstRunAdminHint,
       },
     });
   } catch (error) {

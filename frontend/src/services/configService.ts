@@ -92,6 +92,7 @@ export interface PublicConfigResponse {
     permissions?: any;
     betterAuth?: BetterAuthConfig;
     emailEnabled?: boolean;
+    showFirstRunAdminHint?: boolean;
   };
   message?: string;
 }
@@ -112,6 +113,7 @@ export const getPublicConfig = async (): Promise<{
   permissions?: any;
   betterAuth?: BetterAuthConfig;
   emailEnabled?: boolean;
+  showFirstRunAdminHint?: boolean;
 }> => {
   try {
     const basePath = getBasePath();
@@ -129,13 +131,14 @@ export const getPublicConfig = async (): Promise<{
         permissions: data.data?.permissions || {},
         betterAuth: data.data?.betterAuth,
         emailEnabled: data.data?.emailEnabled === true,
+        showFirstRunAdminHint: data.data?.showFirstRunAdminHint === true,
       };
     }
 
-    return { skipAuth: false, emailEnabled: false };
+    return { skipAuth: false, emailEnabled: false, showFirstRunAdminHint: false };
   } catch (error) {
     console.debug('Failed to get public config:', error);
-    return { skipAuth: false, emailEnabled: false };
+    return { skipAuth: false, emailEnabled: false, showFirstRunAdminHint: false };
   }
 };
 

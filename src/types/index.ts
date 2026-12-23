@@ -357,6 +357,7 @@ export interface SystemConfig {
   enableSessionRebuild?: boolean; // Controls whether server session rebuild is enabled
   auth?: {
     betterAuth?: BetterAuthConfig; // Better Auth integration configuration
+    initialAdminSetupCompleted?: boolean; // Set once an admin completes first login (#51)
   };
   discovery?: {
     // Public unauthenticated read-only discovery API for the local market catalog.

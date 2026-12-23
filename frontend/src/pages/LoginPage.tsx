@@ -48,6 +48,7 @@ const LoginPage: React.FC = () => {
     oidc: false,
   });
   const [oidcProviderId, setOidcProviderId] = useState<string>('oidc');
+  const [showFirstRunAdminHint, setShowFirstRunAdminHint] = useState(false);
   const [showDefaultPasswordWarning, setShowDefaultPasswordWarning] = useState(false);
   const { login, auth } = useAuth();
   const location = useLocation();
@@ -124,6 +125,7 @@ const LoginPage: React.FC = () => {
   useEffect(() => {
     const loadAuthProviders = async () => {
       const publicConfig = await getPublicConfig();
+      setShowFirstRunAdminHint(publicConfig.showFirstRunAdminHint === true);
       const betterAuth = publicConfig.betterAuth;
       if (!betterAuth?.enabled) {
         setSocialProviders({ google: false, github: false, oidc: false });
@@ -383,16 +385,18 @@ const LoginPage: React.FC = () => {
               </Link>
             </div>
 
-            <div
-              className={`flex items-start gap-2 p-3 text-xs leading-relaxed rounded-lg border transition-colors ${
-                error
-                  ? 'text-amber-800 bg-amber-50 border-amber-200 dark:text-amber-200 dark:bg-amber-900/20 dark:border-amber-800'
-                  : 'text-gray-600 bg-gray-50 border-gray-200 dark:text-gray-400 dark:bg-slate-700/40 dark:border-slate-700'
-              }`}
-            >
-              <Info size={14} className="flex-shrink-0 mt-0.5" />
-              <span>{t('auth.firstLoginAdminHint')}</span>
-            </div>
+            {showFirstRunAdminHint && (
+              <div
+                className={`flex items-start gap-2 p-3 text-xs leading-relaxed rounded-lg border transition-colors ${
+                  error
+                    ? 'text-amber-800 bg-amber-50 border-amber-200 dark:text-amber-200 dark:bg-amber-900/20 dark:border-amber-800'
+                    : 'text-gray-600 bg-gray-50 border-gray-200 dark:text-gray-400 dark:bg-slate-700/40 dark:border-slate-700'
+                }`}
+              >
+                <Info size={14} className="flex-shrink-0 mt-0.5" />
+                <span>{t('auth.firstLoginAdminHint')}</span>
+              </div>
+            )}
           </form>
 
           {hasSocialProviders && (

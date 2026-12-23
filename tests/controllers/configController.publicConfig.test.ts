@@ -1,12 +1,16 @@
 import { Request, Response } from 'express';
 
 const getSystemConfigMock = jest.fn();
+const findAllUsersMock = jest.fn();
 const getPermissionsMock = jest.fn();
 const getBetterAuthRuntimeConfigMock = jest.fn();
 
 jest.mock('../../src/dao/DaoFactory.js', () => ({
   getSystemConfigDao: jest.fn(() => ({
     get: getSystemConfigMock,
+  })),
+  getUserDao: jest.fn(() => ({
+    findAll: findAllUsersMock,
   })),
 }));
 
@@ -29,6 +33,7 @@ describe('ConfigController - getPublicConfig', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    findAllUsersMock.mockResolvedValue([{ username: 'admin', isAdmin: true }]);
 
     mockJson = jest.fn();
     mockRequest = {};
@@ -107,6 +112,7 @@ describe('ConfigController - getPublicConfig', () => {
           },
         },
         emailEnabled: false,
+        showFirstRunAdminHint: false,
       },
     });
   });
@@ -191,6 +197,47 @@ describe('ConfigController - getPublicConfig', () => {
           skipAuth: false,
           permissions: {},
           emailEnabled: false,
+          showFirstRunAdminHint: true,
+        }),
+      }),
+    );
+  });
+
+  it('hides first-run admin hint once additional users have registered (#51)', async () => {
+    getSystemConfigMock.mockResolvedValue({ routing: { skipAuth: false } });
+    findAllUsersMock.mockResolvedValue([
+      { username: 'admin', isAdmin: true },
+      { username: 'alice', isAdmin: false },
+    ]);
+    getBetterAuthRuntimeConfigMock.mockResolvedValue({ enabled: false });
+
+    await getPublicConfig(mockRequest as Request, mockResponse as Response);
+
+    expect(mockJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({
+          showFirstRunAdminHint: false,
+        }),
+      }),
+    );
+  });
+
+  it('hides first-run admin hint once initialAdminSetupCompleted is true without querying users (#51)', async () => {
+    getSystemConfigMock.mockResolvedValue({
+      routing: { skipAuth: false },
+      auth: { initialAdminSetupCompleted: true },
+    });
+    getBetterAuthRuntimeConfigMock.mockResolvedValue({ enabled: false });
+
+    await getPublicConfig(mockRequest as Request, mockResponse as Response);
+
+    expect(findAllUsersMock).not.toHaveBeenCalled();
+    expect(mockJson).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({
+          showFirstRunAdminHint: false,
         }),
       }),
     );
