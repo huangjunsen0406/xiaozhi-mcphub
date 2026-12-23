@@ -24,6 +24,7 @@ export const authInterceptor: FetchInterceptor = {
     const headers = new Headers(config.headers);
     const language = localStorage.getItem('i18nextLng') || 'en';
     headers.set('Accept-Language', language);
+    headers.set('X-Language', language);
 
     const token = getToken();
     if (token) {

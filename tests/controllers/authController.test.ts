@@ -27,6 +27,7 @@ jest.mock('../../src/services/emailService.js', () => ({
   getEmailService: jest.fn(() => ({
     isEnabled: jest.fn().mockResolvedValue(false),
   })),
+  resolveEmailLanguageFromRequest: jest.fn(() => 'en'),
 }));
 
 jest.mock('../../src/services/services.js', () => ({

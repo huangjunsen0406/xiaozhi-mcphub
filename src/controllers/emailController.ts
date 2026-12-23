@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getEmailService } from '../services/emailService.js';
+import { getEmailService, resolveEmailLanguageFromRequest } from '../services/emailService.js';
 
 /**
  * Send a test email to confirm the stored SMTP settings work. Admin only.
@@ -27,9 +27,7 @@ export const sendTestEmail = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    const language = req.headers['accept-language']?.toString().toLowerCase().startsWith('en')
-      ? 'en'
-      : 'zh';
+    const language = resolveEmailLanguageFromRequest(req as Request & { language?: string });
     const sent = await emailService.sendTestEmail(email, language);
 
     if (!sent) {

@@ -15,7 +15,7 @@ import { JWT_SECRET } from '../config/jwt.js';
 import { validatePasswordStrength, isDefaultPassword } from '../utils/passwordValidation.js';
 import { getPackageVersion } from '../utils/version.js';
 import { getSystemConfigDao } from '../dao/index.js';
-import { getEmailService } from '../services/emailService.js';
+import { getEmailService, resolveEmailLanguageFromRequest } from '../services/emailService.js';
 import {
   getEmailVerificationTokenRepository,
   getPasswordResetTokenRepository,
@@ -28,7 +28,7 @@ const RESET_RATE_LIMIT = 3;
 const RESET_RATE_WINDOW_MS = 15 * 60 * 1000;
 
 const resolveLanguage = (req: Request): string =>
-  req.headers['accept-language']?.toString().toLowerCase().startsWith('en') ? 'en' : 'zh';
+  resolveEmailLanguageFromRequest(req as Request & { language?: string });
 
 const resolveBaseUrl = async (req: Request): Promise<string> => {
   try {

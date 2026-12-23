@@ -39,7 +39,11 @@ export const login = async (credentials: LoginCredentials): Promise<AuthResponse
 // Register user
 export const register = async (credentials: RegisterCredentials): Promise<AuthResponse> => {
   try {
-    const response = await apiPost<AuthResponse>('/auth/register', credentials);
+    const language = localStorage.getItem('i18nextLng') || undefined;
+    const response = await apiPost<AuthResponse>('/auth/register', {
+      ...credentials,
+      ...(language ? { language } : {}),
+    });
 
     // Direct login path: backend returns a token when email verification is off
     if (response.success && response.token) {
@@ -82,7 +86,11 @@ export const verifyEmail = async (token: string): Promise<AuthResponse> => {
 // Request password reset email
 export const requestPasswordReset = async (email: string): Promise<AuthResponse> => {
   try {
-    return await apiPost<AuthResponse>('/auth/forgot-password', { email });
+    const language = localStorage.getItem('i18nextLng') || undefined;
+    return await apiPost<AuthResponse>('/auth/forgot-password', {
+      email,
+      ...(language ? { language } : {}),
+    });
   } catch (error) {
     console.error('Forgot password error', { error });
     return {
