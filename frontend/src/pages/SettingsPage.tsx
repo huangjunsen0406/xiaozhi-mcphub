@@ -1569,11 +1569,14 @@ const SettingsPage: React.FC = () => {
             className="flex justify-between items-center cursor-pointer transition-colors hover:bg-[var(--hub-surface-hover)] rounded-t-[9px] py-3 px-5"
             onClick={() => toggleSection('bearerKeys')}
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <Key size={15} className="text-[var(--hub-ink-2)]" />
               <h2 className="font-medium text-[var(--hub-ink)]">
                 {t('settings.bearerKeysSectionTitle') || 'Bearer authentication keys'}
               </h2>
+              <span className="text-xs font-normal text-[var(--hub-ink-3)]">
+                ({t('settings.bearerKeysXiaozhiShortHint')})
+              </span>
             </div>
             <span className="text-[var(--hub-ink-3)]">
               {sectionsVisible.bearerKeys ? '−' : '+'}
@@ -1582,6 +1585,9 @@ const SettingsPage: React.FC = () => {
 
           {sectionsVisible.bearerKeys && (
             <div className="space-y-4 pb-4 px-6 pt-4 border-t border-[var(--hub-line-2)]">
+              <p className="text-xs text-[var(--hub-ink-2)] bg-gray-50 dark:bg-gray-800/70 border border-[var(--hub-line)] rounded-md px-3 py-2">
+                {t('settings.bearerKeysXiaozhiNote')}
+              </p>
               {createdBearerToken && (
                 <div className="p-3 rounded-md border border-amber-300 bg-amber-50 text-sm">
                   <div className="font-medium">
@@ -3083,11 +3089,14 @@ const SettingsPage: React.FC = () => {
             className="flex justify-between items-center cursor-pointer transition-colors hover:bg-[var(--hub-surface-hover)] py-3 px-5"
             onClick={() => toggleSection('modelscopeConfig')}
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <Cloud size={15} className="text-[var(--hub-ink-2)]" />
               <h2 className="font-medium text-[var(--hub-ink)]">
                 {t('settings.modelscopeConfig')}
               </h2>
+              <span className="text-xs font-normal text-[var(--hub-ink-3)]">
+                ({t('settings.modelscopeShortHint')})
+              </span>
             </div>
             <span className="text-[var(--hub-ink-3)]">
               {sectionsVisible.modelscopeConfig ? '−' : '+'}
